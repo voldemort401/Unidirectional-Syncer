@@ -17,8 +17,12 @@ Specify the files / folders you would like to be synced in the ~/.sync file like
 This script also takes the path to the nfs folder from an environment variable `$NFS`.
 So be sure to set that environment variable
 
+Also set the $NFS=/path/to/the/dir/ 
+Yes the last / is necessary
+
 ## Structure of the nfs folder 
 There is a certain way your nfs folder should be structured the files name should be the same and they shouldn't 
 be placed in a sub-folder
 
 Same thing for the folders they shouldn't be placed in a sub-dir in the nfs folder 
+

@@ -48,7 +48,6 @@ for i in "${FILES[@]}"; do
 
   elif [[ -r $i ]]; then 
 
-    echo "$NFS"
     CLIENT_HASH=$(sha1sum "$i" | awk '{print $1}')
     SERVER_HASH=$(sha1sum "$NFS${i##*/}" | awk '{print $1}')
     if [[ $CLIENT_HASH != "$SERVER_HASH" ]]; then 
