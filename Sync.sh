@@ -6,6 +6,11 @@ if [[ ! -r "$CONFIG_FILE" ]]; then
   exit 1
 fi 
 
+if [[ -z $NFS ]]; then
+  echo "NFS env var not set" 
+  exit 1 
+fi
+
 mapfile -t FILES < <(cat "$CONFIG_FILE")
 
 for i in "${FILES[@]}"; do 
