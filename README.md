@@ -26,3 +26,7 @@ be placed in a sub-folder
 
 Same thing for the folders they shouldn't be placed in a sub-dir in the nfs folder 
 
+## Options 
+
+`-d` to perform a dry run without executing any commands 
+`-h` to display the help menu
