@@ -11,31 +11,49 @@ if [[ -z $NFS ]]; then
   exit 1 
 fi
 
+if [[ $1 == "-h" ]]; then
+  echo "> sync [OPTIONS]"
+  echo "----------------"
+  echo "-h:    Show this help screen"
+  echo "-d:    Perform a dry run of the command without executing anything"
+  exit 0 
+fi
+
 mapfile -t FILES < <(cat "$CONFIG_FILE")
 
 for i in "${FILES[@]}"; do 
   if [[ -d $i ]]; then 
+
+    if [[ "${i::1}" == "/" ]]; then 
+      i=${i::-1}
+    fi
     FOLDER_NAME=${i##*/}
-    NFS_FOLDER_PATH="$NFS/$FOLDER_NAME"
+    NFS_FOLDER_PATH="$NFS$FOLDER_NAME"
 
     if [[ ! -d $NFS_FOLDER_PATH ]]; then 
-      cp -r "$i" "$NFS"
-
-      if [[ $? -ne 0 ]]; then 
-        echo "Exited with error code $? of cp"
-        exit 1 
+      if [[ "$1" == "-d" ]]; then 
+        echo "cp -r $i $NFS"
+      else
+        cp -r "$i" "$NFS"
+        if [[ $? -ne 0 ]]; then 
+          echo "Exited with error code $? of cp"
+          exit 1 
+        fi
       fi
     fi  
 
     mapfile -t FILES_IN_DIR < <(ls "$i")
     mapfile -t FILES_IN_DIR_TARGET < <(ls "$NFS_FOLDER_PATH") 
     if [[ ${#FILES_IN_DIR[@]} -ne ${#FILES_IN_DIR_TARGET[@]} ]]; then 
-      cp -r "$i" "$NFS"
-
-      if [[ $? -ne 0 ]]; then 
-        echo "Exited with error code $? of cp"
-        exit 1 
-      fi 
+      if [[ "$1" == "-d" ]]; then 
+        echo "cp -r $i $NFS"
+      else
+        cp -r "$i" "$NFS"
+        if [[ $? -ne 0 ]]; then 
+          echo "Exited with error code $? of cp"
+          exit 1 
+        fi 
+      fi
 
     else     
       __index=0
@@ -45,8 +63,17 @@ for i in "${FILES[@]}"; do
 
         
         if [[ "$CLIENT_HASH" != "$SERVER_HASH" ]]; then
-          cp -r "$i/$j" "$NFS_FOLDER_PATH"
+          if [[ "$1" == "-d" ]]; then 
+            echo "cp -r $i/$j $NFS_FOLDER_PATH"
+          else
+            cp -r "$i/$j" "$NFS_FOLDER_PATH"
+            if [[ $? -ne 0 ]]; then 
+              echo "Exited with error code $? of cp"
+              exit 1 
+            fi
+          fi
         fi
+
         ((__index++))
       done
     fi
@@ -56,7 +83,16 @@ for i in "${FILES[@]}"; do
     CLIENT_HASH=$(sha1sum "$i" | awk '{print $1}')
     SERVER_HASH=$(sha1sum "$NFS${i##*/}" | awk '{print $1}')
     if [[ $CLIENT_HASH != "$SERVER_HASH" ]]; then 
-      cp -r "$i" "$NFS"
+      if [[ $1 == "-d" ]]; then 
+        echo "cp -r $i $NFS"
+      else
+        cp -r "$i" "$NFS"
+        if [[ $? -ne 0 ]]; then 
+          echo "Exited with error code $? of cp"
+          exit 1 
+        fi
+      fi
+
     fi 
 
   else
@@ -64,5 +100,3 @@ for i in "${FILES[@]}"; do
     exit 1
   fi 
 done
-
-
