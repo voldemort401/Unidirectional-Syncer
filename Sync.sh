@@ -1,5 +1,6 @@
 #!/bin/bash 
 CONFIG_FILE="$HOME/.sync"
+LOG_FILE="$HOME/.sync.log"
 
 if [[ ! -r "$CONFIG_FILE" ]]; then 
   echo "~/.sync doesnt exist or is not readable"
@@ -13,7 +14,8 @@ fi
 
 if [[ $1 == "-h" ]]; then
   echo "> sync [OPTIONS]"
-  echo "----------------"
+  echo "Log file stored at $LOG_FILE"
+  echo "----------------------------"
   echo "-h:    Show this help screen"
   echo "-d:    Perform a dry run of the command without executing anything"
   exit 0 
@@ -36,7 +38,7 @@ for i in "${FILES[@]}"; do
       else
         cp -r "$i" "$NFS"
         if [[ $? -ne 0 ]]; then 
-          echo "Exited with error code $? of cp"
+          echo "ERROR CODE: $? COMMAND: cp -r $i $NFS TIMESTAMP $(date)" >> "$LOG_FILE"
           exit 1 
         fi
       fi
@@ -50,7 +52,7 @@ for i in "${FILES[@]}"; do
       else
         cp -r "$i" "$NFS"
         if [[ $? -ne 0 ]]; then 
-          echo "Exited with error code $? of cp"
+          echo "ERROR CODE: $? COMMAND: cp -r $i $NFS TIMESTAMP $(date)" >> "$LOG_FILE"
           exit 1 
         fi 
       fi
@@ -68,7 +70,7 @@ for i in "${FILES[@]}"; do
           else
             cp -r "$i/$j" "$NFS_FOLDER_PATH"
             if [[ $? -ne 0 ]]; then 
-              echo "Exited with error code $? of cp"
+              echo "ERROR CODE: $? COMMAND: cp -r $i/$j $NFS_FOLDER_PATH TIMESTAMP $(date)" >> "$LOG_FILE"
               exit 1 
             fi
           fi
@@ -88,13 +90,11 @@ for i in "${FILES[@]}"; do
       else
         cp -r "$i" "$NFS"
         if [[ $? -ne 0 ]]; then 
-          echo "Exited with error code $? of cp"
+          echo "ERROR CODE: $? COMMAND: cp -r $i $NFS TIMESTAMP $(date)" >> "$LOG_FILE"
           exit 1 
         fi
       fi
-
     fi 
-
   else
     echo "Unknown Error"
     exit 1
